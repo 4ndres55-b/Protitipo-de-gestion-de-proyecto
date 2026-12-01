@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R.A.S. - Visor de Apuntes</title>
+    <style>
+        :root { --azul-duoc: #002B5C; --amarillo-duoc: #F2A900; --fondo-gris: #F4F6F9; --blanco: #FFFFFF; --texto-principal: #1F2937; --texto-secundario: #6B7280; --borde-suave: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--fondo-gris); color: var(--texto-principal); min-height: 100vh; display: flex; flex-direction: column; }
+        .navbar { background-color: var(--azul-duoc); padding: 15px 40px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .nav-izq { display: flex; align-items: center; gap: 20px; }
+        .btn-volver { background: transparent; color: var(--blanco); border: none; font-size: 1.5rem; cursor: pointer; transition: 0.2s; }
+        .navbar h2 { color: var(--texto-secundario); font-size: 1rem; font-weight: normal; }
+        .acciones-top button { background: var(--fondo-gris); border: none; padding: 8px 15px; border-radius: 6px; margin-left: 10px; cursor: pointer; font-weight: 600; color: var(--azul-duoc); transition: 0.2s; }
+        .acciones-top button:hover { background: var(--amarillo-duoc); }
+        .layout-visor { max-width: 1200px; margin: 30px auto; width: 100%; display: flex; flex-direction: column; gap: 20px; padding: 0 20px; }
+        .cabecera-doc { background: var(--blanco); padding: 30px; border-radius: 12px; border: 1px solid var(--borde-suave); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .cabecera-doc h1 { color: var(--azul-duoc); font-size: 2.2rem; margin-bottom: 10px; }
+        .cabecera-doc p.meta { color: var(--texto-secundario); font-size: 1rem; display: flex; gap: 15px; }
+        .visor-pdf { width: 100%; height: 500px; background: #E0E4E8; border-radius: 12px; border: 1px solid var(--borde-suave); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: #9CA3AF; overflow: hidden; position: relative; }
+        .visor-pdf::after { content: '📄 Previsualización del Documento (Modo Entrevista)'; }
+        .seccion-comentarios { background: var(--blanco); padding: 30px; border-radius: 12px; border: 1px solid var(--borde-suave); margin-bottom: 40px; }
+        .input-comentario { display: flex; gap: 15px; margin-bottom: 30px; }
+        .input-comentario input { flex: 1; padding: 14px 20px; border: 1px solid var(--borde-suave); border-radius: 30px; font-size: 1rem; background: var(--fondo-gris); outline: none; }
+        .input-comentario input:focus { border-color: var(--azul-duoc); }
+        .btn-enviar { background: var(--azul-duoc); color: white; border: none; padding: 0 25px; border-radius: 30px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-enviar:hover { background: var(--amarillo-duoc); color: var(--azul-duoc); }
+        .comentario-item { padding: 20px 0; border-bottom: 1px solid var(--fondo-gris); }
+        .comentario-item h5 { color: var(--azul-duoc); font-size: 1rem; margin-bottom: 5px; }
+        .comentario-item p { color: var(--texto-secundario); line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-izq">
+            <button class="btn-volver" onclick="window.location.href='comunidad.html'">←</button>
+            <h2>R.A.S. / Comunidad / Detalles</h2>
+        </div>
+        <div class="acciones-top">
+            <button onclick="alert('❤️ Voto registrado')">♡ Me gusta</button>
+            <button onclick="alert('💾 Guardado en tu perfil')">💾 Guardar</button>
+        </div>
+    </nav>
+
+    <div class="layout-visor">
+        <div class="cabecera-doc">
+            <h1 id="viewTitulo">Cargando Título...</h1>
+            <p class="meta" id="viewMeta">
+            </p>
+            <p style="margin-top: 15px; font-style: italic;" id="viewDesc"></p>
+        </div>
+
+        <div class="visor-pdf"></div>
+
+        <div class="seccion-comentarios">
+            <h3 style="margin-bottom: 20px; color: var(--azul-duoc);">Foro de Discusión</h3>
+            
+            <div class="input-comentario">
+                <input type="text" id="nuevoComentario" placeholder="Escribe un comentario...">
+                <button class="btn-enviar" onclick="alert('💬 Comentario publicado en el foro con éxito.')">Comentar</button>
+            </div>
+
+            <div class="comentario-item">
+                <h5>Anónimo (Estudiante de 1er Año)</h5>
+                <p>¡Muchas gracias! Me sirvió demasiado este material para estudiar.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const idSeleccionado = localStorage.getItem('ras_selected_id');
+            const apuntes = JSON.parse(localStorage.getItem('ras_apuntes')) || [];
+            const apunte = apuntes.find(a => a.id == idSeleccionado);
+
+            if(apunte) {
+                document.getElementById('viewTitulo').innerText = apunte.titulo;
+                document.getElementById('viewMeta').innerHTML = `
+                    <span>👤 ${apunte.autor}</span> | 
+                    <span>📚 ${apunte.asignatura} (${apunte.carrera})</span>
+                `;
+                document.getElementById('viewDesc').innerText = `📝 "${apunte.desc}"`;
+            } else {
+                document.getElementById('viewTitulo').innerText = "Apunte no encontrado";
+            }
+        };
+    </script>
+</body>
+</html>
